@@ -1,0 +1,40 @@
+services:
+  # PostgreSQL database
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-tindahan}
+      POSTGRES_USER: ${DB_USER:-tindahan}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env and set DB_PASSWORD}
+    volumes:
+      # Named volume: product data survives "docker compose down" and restarts
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-tindahan} -d ${DB_NAME:-tindahan}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Node.js + Express web application
+  web:
+    build: .
+    image: tres-tindahan:1.0
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:3000"
+    environment:
+      PORT: 3000
+      STORE_NAME: ${STORE_NAME:-Tres Tindahan}
+      LOW_STOCK_THRESHOLD: ${LOW_STOCK_THRESHOLD:-5}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-tindahan}
+      DB_USER: ${DB_USER:-tindahan}
+      DB_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env and set DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
