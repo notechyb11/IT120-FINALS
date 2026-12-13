@@ -1,0 +1,21 @@
+{
+  "name": "tres-tindahan",
+  "version": "2.0.0",
+  "description": "Tres Tindahan: a Dockerized sari-sari store inventory system (Node.js, Express, PostgreSQL)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "keywords": ["inventory", "docker", "express", "postgresql", "repository-pattern"],
+  "author": "Paul Albaciete, Jude Amancio, Urvin Montero",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@fortawesome/fontawesome-free": "^6.7.2",
+    "bootstrap": "^5.3.3",
+    "express": "^4.22.3",
+    "pg": "^8.23.1"
+  }
+}
