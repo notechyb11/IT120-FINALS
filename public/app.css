@@ -1,0 +1,44 @@
+/* Additions for the web version (original styles are in styles.css) */
+
+.summary-card {
+  background: #fff;
+  border: 1px solid #e1e5eb;
+  border-left: 4px solid var(--primary);
+  border-radius: 10px;
+  padding: 14px 16px;
+  height: 100%;
+}
+
+.summary-card.warn {
+  border-left-color: var(--warning);
+}
+
+.summary-label {
+  color: #6c757d;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.summary-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--dark);
+}
+
+.stock-label {
+  font-size: 0.75rem;
+  color: #6c757d;
+  margin-left: 4px;
+}
+
+.tx-in { color: var(--sari-green); font-weight: 700; }
+.tx-out { color: var(--danger); font-weight: 700; }
+
+.list-group-item .tx-time {
+  color: #6c757d;
+  font-size: 0.8rem;
+}
+
+/* Only animate what needs it (the original "* { transition }" makes tables sluggish) */
+* { transition: none; }
+.btn, .form-control, .form-select { transition: all 0.2s ease-in-out; }

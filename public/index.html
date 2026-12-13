@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tres Tindahan Inventory</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="app-container">
+    <div class="app-header">
+      <h1><i class="fas fa-store me-2"></i><span id="store-name">Tres Tindahan</span> Inventory</h1>
+      <p>Manage your store products efficiently</p>
+    </div>
+
+    <div class="tab-content p-4">
+      <!-- Summary cards -->
+      <div class="row g-3 mb-4" id="summary">
+        <div class="col-6 col-md-3">
+          <div class="summary-card">
+            <div class="summary-label"><i class="fas fa-boxes-stacked me-1"></i>Products</div>
+            <div class="summary-value" id="sum-products">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="summary-card">
+            <div class="summary-label"><i class="fas fa-cubes me-1"></i>Units in stock</div>
+            <div class="summary-value" id="sum-units">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="summary-card">
+            <div class="summary-label"><i class="fas fa-peso-sign me-1"></i>Inventory value</div>
+            <div class="summary-value" id="sum-value">₱0.00</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="summary-card warn">
+            <div class="summary-label"><i class="fas fa-triangle-exclamation me-1"></i>Low / out of stock</div>
+            <div class="summary-value"><span id="sum-low">0</span> / <span id="sum-out">0</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">Product Inventory</h4>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProductModal">
+          <i class="fas fa-plus me-2"></i>Add Product
+        </button>
+      </div>
+
+      <div class="row g-2">
+        <div class="col-md-8">
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" class="form-control" id="search-product" placeholder="Search products...">
+          </div>
+        </div>
+        <div class="col-md-4 mb-3">
+          <select class="form-select" id="filter-category">
+            <option value="">All categories</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Product Name</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-table">
+            <tr><td colspan="5" class="text-center text-muted">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h5 class="mt-4 mb-3"><i class="fas fa-clock-rotate-left me-2"></i>Recent Stock Movements</h5>
+      <ul class="list-group" id="transactions-list">
+        <li class="list-group-item text-muted">No stock movements yet</li>
+      </ul>
+    </div>
+
+    <div class="footer">
+      <p class="mb-1">Sari-Sari Store Inventory System &copy; 2026</p>
+      <p class="mb-0 small" id="db-status"><i class="fas fa-database me-1"></i>Checking database...</p>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toasts"></div>
+
+  <!-- Add Product Modal -->
+  <div class="modal fade" id="addProductModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Add New Product</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="add-product-form">
+            <div class="mb-3">
+              <label for="product-name" class="form-label">Product Name</label>
+              <input type="text" class="form-control" id="product-name" maxlength="100" required>
+            </div>
+            <div class="mb-3">
+              <label for="product-category" class="form-label">Category</label>
+              <select class="form-select category-select" id="product-category" required>
+                <option value="">Select Category</option>
+              </select>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="product-price" class="form-label">Price (₱)</label>
+                <input type="number" class="form-control" id="product-price" min="0" step="0.01" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="product-stock" class="form-label">Stock</label>
+                <input type="number" class="form-control" id="product-stock" min="0" step="1" required>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="save-product">Save Product</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Product Modal -->
+  <div class="modal fade" id="editProductModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Product</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="edit-product-form">
+            <input type="hidden" id="edit-product-id">
+            <div class="mb-3">
+              <label for="edit-product-name" class="form-label">Product Name</label>
+              <input type="text" class="form-control" id="edit-product-name" maxlength="100" required>
+            </div>
+            <div class="mb-3">
+              <label for="edit-product-category" class="form-label">Category</label>
+              <select class="form-select category-select" id="edit-product-category" required>
+                <option value="">Select Category</option>
+              </select>
+            </div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="edit-product-price" class="form-label">Price (₱)</label>
+                <input type="number" class="form-control" id="edit-product-price" min="0" step="0.01" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="edit-product-stock" class="form-label">Stock</label>
+                <input type="number" class="form-control" id="edit-product-stock" min="0" step="1" required>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="update-product">Update Product</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stock In / Stock Out Modal -->
+  <div class="modal fade" id="stockModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="stock-modal-title">Stock In</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <form id="stock-form">
+            <input type="hidden" id="stock-product-id">
+            <input type="hidden" id="stock-type">
+            <p class="mb-3"><strong id="stock-product-name"></strong><br>
+              <span class="text-muted">Current stock: <span id="stock-current"></span></span></p>
+            <div class="mb-3">
+              <label for="stock-quantity" class="form-label">Quantity</label>
+              <input type="number" class="form-control" id="stock-quantity" min="1" step="1" required>
+            </div>
+            <div class="mb-3">
+              <label for="stock-note" class="form-label">Note (optional)</label>
+              <input type="text" class="form-control" id="stock-note" maxlength="200" placeholder="e.g. Delivery from supplier">
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="save-stock">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
